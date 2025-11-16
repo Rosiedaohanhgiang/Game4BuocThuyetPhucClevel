@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Tập: Thuyết Phục C-Level (Khóa 2 Ngày)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts (Oswald only) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Toàn bộ ứng dụng sử dụng font Oswald */
+        body {
+            font-family: 'Oswald', sans-serif;
+            background-color: #e2e8f0; /* Nền xám nhạt (canvas) */
+            font-size: 1.1rem; 
+            line-height: 1.6;
+        }
+        
+        textarea {
+             font-family: 'Oswald', sans-serif;
+             font-size: 1.1rem;
+        }
+
+        /* Bảng màu chiến lược */
+        :root {
+            --color-indigo-dark: #1a237e;
+            --color-indigo-light: #5C6BC0;
+            --color-orange-action: #FF9800;
+            --color-green-success: #009688;
+            --color-red-problem: #d32f2f;
+        }
+
+        /* Lớp tiện ích cho màu */
+        .bg-indigo-dark { background-color: var(--color-indigo-dark); }
+        .text-indigo-dark { color: var(--color-indigo-dark); }
+        .bg-indigo-light { background-color: var(--color-indigo-light); }
+        .text-indigo-light { color: var(--color-indigo-light); }
+        
+        .text-orange-action { color: var(--color-orange-action); }
+        .border-orange-action { border-color: var(--color-orange-action); }
+        .bg-orange-action-light { background-color: #fff3e0; }
+        
+        .text-green-success { color: var(--color-green-success); }
+        .border-green-success { border-color: var(--color-green-success); }
+        .bg-green-success-light { background-color: #e0f2f1; }
+
+        .text-red-problem { color: var(--color-red-problem); }
+        .border-red-problem { border-color: var(--color-red-problem); }
+        .bg-red-problem-light { background-color: #fcefee; }
+
+        /* Kiểu cho Step (Nút điều hướng chính) */
+        .step-button {
+             @apply px-6 py-3 font-bold text-xl text-gray-500 bg-gray-200 rounded-t-lg transition-all uppercase tracking-wide;
+        }
+        .step-button.active {
+            @apply text-white bg-indigo-dark;
+        }
+        
+        /* Đây là "canvas" cho các thẻ (cards) */
+        .step-content {
+            @apply hidden;
+        }
+        .step-content.active {
+            @apply block p-6 md:p-8 bg-gray-100 rounded-b-lg rounded-r-lg shadow-inner;
+            /* Cập nhật: Thêm space-y để các thẻ tự động cách nhau */
+            @apply space-y-8;
+        }
+
+        /* Kiểu cho "Thẻ" (Card) */
+        .info-card {
+            @apply bg-white p-6 md:p-8 rounded-xl shadow-lg transition-all hover:shadow-xl;
+        }
+        
+        /* Kiểu cho "Thẻ Bài Tập" (Action Card) */
+        .task-card {
+            @apply bg-indigo-50 p-6 md:p-8 rounded-xl shadow-inner border border-indigo-200;
+        }
+        
+        /* Tiêu đề bên trong Thẻ */
+        .card-header {
+             @apply text-3xl font-bold text-indigo-dark mb-5 pb-3 border-b-2 border-gray-200 flex items-center;
+        }
+        .card-header i {
+            @apply mr-3 text-2xl;
+        }
+        
+        /* Tiêu đề Thẻ Bài Tập (màu cam) */
+        .task-card .card-header {
+             @apply text-orange-action border-indigo-200;
+        }
+
+        /* Nội dung bên trong Thẻ */
+        .card-content p, .card-content li {
+            @apply text-lg text-gray-700;
+        }
+        .card-content ul {
+            @apply list-disc list-outside ml-6 space-y-2;
+        }
+         .card-content ol {
+            @apply list-decimal list-outside ml-6 space-y-2;
+        }
+        
+        /* Hộp ví dụ (bên trong thẻ) */
+        .example-box {
+            @apply mt-4 p-5 border-l-4 rounded-r-lg text-lg;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto bg-white shadow-2xl rounded-xl overflow-hidden">
+        <!-- HEADER -->
+        <header class="bg-indigo-dark p-6 shadow-md">
+            <h1 class="text-4xl md:text-5xl font-bold text-white text-center uppercase tracking-wider">
+                <i class="fa-solid fa-water"></i>
+                Bài Tập: Thuyết Phục C-Level
+            </h1>
+            <p class="text-center text-indigo-200 text-xl mt-2">
+                Xây dựng luận điểm chiến lược cho chương trình huấn luyện 2 ngày.
+            </p>
+        </header>
+
+        <!-- BỐI CẢNH (CONTEXT) -->
+        <section class="p-6 md:p-8 border-b-4 border-orange-action">
+            <h2 class="text-3xl md:text-4xl font-bold text-indigo-dark mb-4">
+                <i class="fa-solid fa-ship"></i>
+                Bối Cảnh Chiến Lược
+            </h2>
+            <div class="bg-indigo-50 p-6 rounded-lg shadow-inner text-gray-800 space-y-3 text-lg">
+                <p><strong>Công ty:</strong> "VINASHIP Global" (công ty vận tải biển).</p>
+                <p><strong>Vấn đề của bạn (HR):</strong> Bạn nhận thấy chất lượng thuyền viên đầu vào rất thấp, dù HĐPV (gồm Thuyền trưởng, Máy trưởng) đã phỏng vấn. Tỷ lệ tuyển sai cao, gây tốn kém chi phí và rủi ro an toàn.</p>
+                <p><strong>Đề xuất của bạn:</strong> Mở một chương trình huấn luyện <strong class="text-orange-action text-xl">2 NGÀY</strong> về "Kỹ năng Phỏng vấn & Đánh giá" cho HĐPV.</p>
+                <p class="font-bold text-red-problem text-xl"><i class="fa-solid fa-ban"></i> Phản đối từ C-Level:</strong> "Không cần thiết! Công ty đã ban hành 'Bộ Từ Điển Câu Hỏi Phỏng Vấn' cho HĐPV rồi. Cứ thế mà làm."</p>
+                <p class="font-bold text-green-success text-xl"><i class="fa-solid fa-bullseye"></i> Nhiệm vụ của bạn:</strong> Xây dựng một kế hoạch thuyết phục (Pitch) mới, sử dụng các nguyên tắc khoa học về ảnh hưởng để C-Level phê duyệt chương trình huấn luyện 2 ngày này.</p>
+            </div>
+        </section>
+
+        <!-- KHU VỰC TƯƠNG TÁC (INTERACTIVE AREA) -->
+        <main class="p-6 md:p-8">
+            <!-- Step Navigation -->
+            <nav class="flex flex-wrap gap-2 mb-0 -mt-2"> <!-- Cập nhật margin/padding -->
+                <button class="step-button active" onclick="showStep(1)">
+                    <i class="fa-solid fa-lightbulb-exclamation"></i> Bước 1: Đóng Khung Vấn Đề
+                </button>
+                <button class="step-button" onclick="showStep(2)">
+                    <i class="fa-solid fa-shield-halved"></i> Bước 2: Vượt Qua Phản Đối
+                </button>
+                <button class="step-button" onclick="showStep(3)">
+                    <i class="fa-solid fa-person-running"></i> Bước 3: Trình Bày Giải Pháp
+                </button>
+                <button class="step-button" onclick="showStep(4)">
+                    <i class="fa-solid fa-flag-checkered"></i> Bước 4: Kêu Gọi Hành Động
+                </button>
+            </nav>
+
+            <!-- === STEP 1 CONTENT === -->
+            <!-- Canvas cho Bước 1 -->
+            <div id="step-1" class="step-content active">
+                
+                <!-- Card 1: GIẢI THÍCH -->
+                <div class="info-card">
+                    <h3 class="card-header">
+                        <i class="fa-solid fa-book-open text-indigo-light"></i>
+                        Giải thích: Đóng Khung Vấn Đề (Logos & Pathos)
+                    </h3>
+                    <div class="card-content">
+                        <p>Sai lầm lớn nhất là bắt đầu bằng "Em muốn mở lớp đào tạo." (Đây là giải pháp của BẠN). Hãy bắt đầu bằng "Nỗi đau" của C-Level.</p>
+                        <ul class="mt-4">
+                            <li><strong>Dùng Slide 12 (Aristotle):</strong>
+                                <ul class="mt-2">
+                                    <li><strong class="text-indigo-dark">Logos (Logic):</strong> Trình bày vấn đề bằng SỐ LIỆU. Chi phí tuyển sai là bao nhiêu? Tỷ lệ turnover? Chi phí rủi ro an toàn?</li>
+                                    <li><strong class="text-orange-action">Pathos (Cảm xúc):</strong> Khơi gợi cảm xúc. Sự mệt mỏi của HĐPV khi phải phỏng vấn nhiều? Sự thất vọng của C-Level khi thuyền viên không đạt chuẩn? Rủi ro an toàn khiến họ "mất ngủ"?</li>
+                                </ul>
+                            </li>
+                            <li>Đừng nói về "thiếu đào tạo". Hãy nói về "chi phí và rủi ro đang hiện hữu".</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Card 2: VÍ DỤ MINH HỌA -->
+                <div class="info-card">
+                    <h3 class="card-header">
+                        <i class="fa-solid fa-star text-orange-action"></i>
+                        Ví dụ minh hoạ (Tình huống HR khác)
+                    </h3>
+                    <div class="card-content">
+                        <p><strong>Bối cảnh:</strong> HR muốn mua phần mềm quản lý chấm công mới. Sếp nói: "Không cần, dùng Excel vẫn tốt."</p>
+                        
+                        <div class="example-box border-red-problem bg-red-problem-light">
+                            <p><strong class="text-red-problem"><i class="fa-solid fa-times"></i> Pitch Thất Bại:</strong> "Sếp ơi, em muốn mua phần mềm X, giá 100 triệu."</p>
+                        </div>
+                        
+                        <div class="example-box border-green-success bg-green-success-light">
+                            <p><strong class="text-green-success"><i class="fa-solid fa-check"></i> Pitch Thành Công:</strong>
+                            <br>
+                            "Thưa sếp, em vừa kiểm tra: Mỗi tháng, phòng Kế toán mất 80 giờ chỉ để đối soát chấm công thủ công (<strong>Logos - Chi phí</strong>). Tháng trước, chúng ta tính sai lương 5 trường hợp, gây bất mãn và làm nhân viên mất tinh thần (<strong>Pathos - Cảm xúc</strong>). Em nghĩ chúng ta cần giải quyết gốc rễ việc này."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: BÀI TẬP CỦA BẠN (Action Card) -->
+                <div class="task-card">
+                    <h3 class="card-header">
+                        <i class="fa-solid fa-pencil-alt"></i>
+                        Bài tập của bạn: Viết câu mở đầu
+                    </h3>
+                    <div class="card-content">
+                        <p>Hãy soạn 2-3 câu để trình bày vấn đề với C-Level. KHÔNG được nhắc đến từ "đào tạo".</p>
+                        <textarea class="w-full h-48 p-4 mt-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-light shadow-sm text-lg" placeholder="Viết câu mở đầu của bạn ở đây... 
+Ví dụ:
+1. (Logos) Thưa anh, em vừa phân tích 30 trường hợp tuyển dụng gần nhất, tỷ lệ thuyền viên không đạt sau thử việc là X%, gây thiệt hại ước tính Y triệu đồng...
+2. (Pathos) Em biết chúng ta rất áp lực trong việc đảm bảo an toàn tàu, nhưng các báo cáo tai nạn gần đây đều liên quan đến sai sót của thuyền viên mới..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- === STEP 2 CONTENT === -->
+            <!-- Canvas cho Bước 2 -->
+            <div id="step-2" class="step-content">
+                
+                <!-- Card 1: GIẢI THÍCH -->
+                <div class="info-card">
+                    <h3 class="card-header">
+                        <i class="fa-solid fa-book-open text-indigo-light"></i>
+                        Giải thích: Vượt Qua Phản Đối (Cialdini)
+                    </h3>
+                    <div class="card-content">
+                        <p>C-Level nói: "Chúng ta có bộ câu hỏi rồi." Đây là một sự phản đối dựa trên <strong>Slide 10 (Nhất quán)</strong> - họ đã đầu tư vào bộ câu hỏi, họ muốn nhất quán với quyết định đó.</p>
+                        <p class="mt-2">Nhiệm vụ của bạn là *thừa nhận* và *tái định nghĩa* sự nhất quán đó.</p>
+                        <ul class="mt-4">
+                            <li><strong>Dùng Slide 10 (Nhất quán):</strong> "Em hoàn toàn đồng ý bộ câu hỏi là tài sản lớn, nó giúp chúng ta *nhất quán* về quy trình. Nhưng mục tiêu của chúng ta là *nhất quán* về CHẤT LƯỢNG đầu ra. Hiện tại, hai thứ này đang không đồng nhất."</li>
+                            <li><strong>Dùng Slide 7 (Bằng chứng xã hội):</strong> "Bộ câu hỏi là 'CÔNG CỤ'. Em đã tham khảo các hãng tàu A, B... họ đều nhận ra rằng CÔNG CỤ tốt cần KỸ NĂNG tốt. Có công cụ mà không có kỹ năng sử dụng còn nguy hiểm hơn."</li>
+                            <li><strong>Dùng Slide 8 (Uy quyền):</strong> "Các chuyên gia tuyển dụng (Authority) đều chỉ ra rằng: một bộ câu hỏi tốt trong tay người không có kỹ năng thậm chí còn nguy hiểm hơn."</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Card 2: VÍ DỤ MINH HỌA -->
+                <div class="info-card">
+                    <h3 class="card-header">
+                        <i class="fa-solid fa-star text-orange-action"></i>
+                        Ví dụ minh hoạ (Tình huống HR khác)
+                    </h3>
+                    <div class="card-content">
+                        <p><strong>Bối cảnh:</strong> HR muốn triển khai khảo sát mức độ gắn kết (A-Survey). Sếp nói: "Không cần, tôi đi 'walk-around' nói chuyện với nhân viên hàng ngày là đủ rồi." (Nhất quán với cách làm cũ).</p>
+                        
+                        <div class="example-box border-green-success bg-green-success-light">
+                            <p><strong class="text-green-success"><i class="fa-solid fa-check"></i> Pitch Vượt Khó:</strong>
+                            <br>
+                            "Em rất trân trọng việc sếp 'walk-around' (<strong>Slide 6 - Thiện cảm/Khen ngợi</strong>). Nó cho thấy sếp quan tâm (<strong>Slide 10 - Nhất quán</strong> với giá trị 'quan tâm nhân viên'). Tuy nhiên, khi nói chuyện trực tiếp, nhiều người sẽ ngại nói thật (<strong>Slide 14 - Trạng thái cảm xúc</strong>). Khảo sát A-Survey là cách các công ty hàng đầu (<strong>Slide 7 - Bằng chứng xã hội</strong>) dùng để 'nghe' được 30% sự thật thầm lặng còn lại, giúp sếp có bức tranh toàn cảnh."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: BÀI TẬP CỦA BẠN (Action Card) -->
+                <div class="task-card">
+                    <h3 class="card-header">
+                        <i class="fa-solid fa-pencil-alt"></i>
+                        Bài tập của bạn: Viết luận điểm phản biện
+                    </h3>
+                    <div class="card-content">
+                        <p>Soạn 2-3 câu để "vô hiệu hóa" luận điểm "Đã có bộ câu hỏi".</p>
+                        <textarea class="w-full h-48 p-4 mt-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-light shadow-sm text-lg" placeholder="Viết luận điểm của bạn ở đây...
+Ví dụ:
+1. (Thừa nhận & Nhất quán): Em rất mừng vì chúng ta có bộ câu hỏi chuẩn. Nó đảm bảo HĐPV nhất quán trong việc 'HỎI'. Nhưng chúng ta đang thiếu sự nhất quán trong việc 'ĐÁNH GIÁ' câu trả lời...
+2. (Bằng chứng xã hội/Uy quyền): Bộ câu hỏi giống như chúng ta đưa cho Thuyền trưởng một bộ hải đồ (công cụ), nhưng chúng ta chưa huấn luyện họ kỹ năng 'đọc' hải đồ trong thời tiết xấu..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- === STEP 3 CONTENT === -->
+            <!-- Canvas cho Bước 3 -->
+            <div id="step-3" class="step-content">
+
+                <!-- Card 1: GIẢI THÍCH -->
+                <div class="info-card">
+                    <h3 class="card-header">
+                        <i class="fa-solid fa-book-open text-indigo-light"></i>
+                        Giải thích: Trình Bày Giải Pháp (Investment & Empowerment)
+                    </h3>
+                    <div class="card-content">
+                        <p>Vì đây là khóa 2 NGÀY (một sự đầu tư lớn), chúng ta không thể dùng "Chiến thắng ngắn hạn" (Short-term Win). Chúng ta phải định vị nó là một "Giải pháp chiến lược".</p>
+                        <ul class="mt-4">
+                            <li><strong>Dùng Slide 17 (Kotter - Bước 5: Trao quyền hành động):</strong> "Để giải quyết vấn đề chi phí X tỷ đồng này, chúng ta cần *Trao quyền* (Empower) cho HĐPV. Chúng ta không thể yêu cầu họ làm một việc quan trọng mà không trang bị đủ vũ khí. Bộ câu hỏi là vũ khí, nhưng kỹ năng sử dụng nó mới là sức mạnh."</li>
+                            <li><strong>Dùng Slide 14 (Bandura):</strong> "Chương trình 2 ngày này được thiết kế để *Xây dựng Năng lực Tự thân* cho HĐPV. Họ cần được (1) Trải nghiệm thành thạo qua thực hành, (2) Trải nghiệm gián tiếp (xem chuyên gia làm), (3) Thuyết phục (được công nhận), (4) Môi trường an toàn (để thực hành)."</li>
+                            <li><strong>Dùng Slide 15 (Kể chuyện):</strong>
+                                <ol class="mt-2">
+                                    <li><strong>(1) Bối cảnh:</strong> "Chúng ta đang tốn X tiền vì tuyển sai."</li>
+                                    <li><strong>(2) Tôn vinh quá khứ:</strong> "Bộ câu hỏi là nền tảng tốt."</li>
+                                    <li><strong>(3) Tương lai:</strong> "Tưởng tượng HĐPV của chúng ta có thể tự tin 'đọc vị' ứng viên, biết ai là người có tư duy an toàn thực sự, ai chỉ 'học vẹt'."</li>
+                                    <li><strong>(4) Hành trình:</strong> "Để làm được điều đó, em đề xuất một chương trình huấn luyện chuyên sâu 2 ngày..."</li>
+                                </ol>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Card 2: VÍ DỤ MINH HỌA -->
+                <div class="info-card">
+                    <h3 class="card-header">
+                        <i class="fa-solid fa-star text-orange-action"></i>
+                        Ví dụ minh hoạ (Tình huống HR khác)
+                    </h3>
+                    <div class="card-content">
+                        <p><strong>Bối cảnh:</strong> HR muốn xây dựng lại toàn bộ Khung Năng Lực (mất 6 tháng). Sếp rất ngại dự án lớn. (Lần này, chúng ta "bán" cả dự án 6 tháng).</p>
+
+                        <div class="example-box border-red-problem bg-red-problem-light">
+                            <p><strong class="text-red-problem"><i class="fa-solid fa-times"></i> Pitch Thất Bại (2 giờ):</strong> "Sếp, duyệt cho em làm thí điểm 2 tuần." (Sếp sẽ nghĩ đây là việc nhỏ).</p>
+                        </div>
+
+                        <div class="example-box border-green-success bg-green-success-light">
+                            <p><strong class="text-green-success"><i class="fa-solid fa-check"></i> Pitch Thành Công (2 ngày/6 tháng):</strong>
+                            <br>
+                            "Hiện tại, chúng ta đang mất X% nhân tài Sales (<strong>Bối cảnh</strong>). Tưởng tượng chúng ta có một 'cỗ máy' giữ chân và phát triển nhân tài (<strong>Tương lai</strong>). Để xây dựng cỗ máy đó, chúng ta cần một 'lộ trình' (<strong>Hành trình</strong>) là Khung Năng Lực."
+                            <br>
+                            "Đây là một sự đầu tư chiến lược, giống như nâng cấp động cơ. Em đề xuất một dự án 6 tháng để 'Trao quyền' (<strong>Slide 17</strong>) cho các Trưởng phòng. Họ sẽ biết chính xác cần tuyển ai, giữ ai, phát triển ai."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: BÀI TẬP CỦA BẠN (Action Card) -->
+                <div class="task-card">
+                    <h3 class="card-header">
+                        <i class="fa-solid fa-pencil-alt"></i>
+                        Bài tập của bạn: "Bán" giải pháp 2 NGÀY
+                    </h3>
+                    <div class="card-content">
+                        <p>Hãy đóng gói lớp học 2 NGÀY của bạn như một "Sự Đầu Tư Chiến Lược" (dùng Slide 14 & 17).</p>
+                        <textarea class="w-full h-48 p-4 mt-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-light shadow-sm text-lg" placeholder="Viết kịch bản 'bán' giải pháp...
+Ví dụ:
+(1) Chúng ta đều đồng ý vấn đề tuyển sai đang gây thiệt hại X tỷ.
+(2) Để giải quyết dứt điểm, chúng ta cần 'Trao quyền' (Slide 17) thực sự cho HĐPV...
+(3) Em đề xuất một chương trình huấn luyện chuyên sâu 2 ngày, được thiết kế để 'Xây dựng Năng lực Tự thân' (Slide 14) cho họ, biến họ từ 'người đọc câu hỏi' thành 'chuyên gia đánh giá con người'..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- === STEP 4 CONTENT === -->
+            <!-- Canvas cho Bước 4 -->
+            <div id="step-4" class="step-content">
+                
+                <!-- Card 1: GIẢI THÍCH -->
+                <div class="info-card">
+                    <h3 class="card-header">
+                        <i class="fa-solid fa-book-open text-indigo-light"></i>
+                        Giải thích: Kêu Gọi Hành Động (Ethics & Commitment)
+                    </h3>
+                    <div class="card-content">
+                        <p>Bạn đã trình bày vấn đề, vượt qua phản đối, và đưa ra một giải pháp chiến lược. Bây giờ là lúc chốt hạ và yêu cầu sự cam kết.</p>
+                        <ul class="mt-4">
+                            <li><strong>Dùng Slide 22 (Thuyết phục vs. Thao túng):</strong>
+                                <ul class="mt-2">
+                                    <li>"Việc chúng ta đưa bộ câu hỏi cho HĐPV mà không huấn luyện kỹ năng, và 'hy vọng' họ làm tốt, đó là chúng ta đang *Thao túng* (Manipulation) chính quy trình của mình. Chúng ta đang 'tự lừa dối' rằng đã làm đúng."</li>
+                                    <li>"Em muốn chúng ta *Thuyết phục* (Persuasion) HĐPV một cách có đạo đức. Đầu tư 2 ngày này là chúng ta làm việc đó một cách đúng đắn, vì lợi ích chung, và xây dựng lòng tin lâu dài."</li>
+                                </ul>
+                            </li>
+                            <li><strong>Dùng Slide 24 (Kêu gọi hành động):</strong> Đưa ra một yêu cầu rõ ràng, cụ thể, tương xứng với quy mô 2 ngày (ví dụ: duyệt ngân sách, duyệt thời gian, chỉ định người tham gia).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Card 2: VÍ DỤ MINH HỌA -->
+                <div class="info-card">
+                    <h3 class="card-header">
+                        <i class="fa-solid fa-star text-orange-action"></i>
+                        Ví dụ minh hoạ (Tình huống HR khác)
+                    </h3>
+                    <div class="card-content">
+                        <p><strong>Bối cảnh:</strong> Chốt hạ buổi pitch về dự án "Khung Năng Lực 6 tháng".</p>
+                        <div class="example-box border-green-success bg-green-success-light">
+                            <p><strong class="text-green-success"><i class="fa-solid fa-check"></i> Pitch Chốt hạ:</strong>
+                            <br>
+                            "Việc chúng ta tuyển Sales theo 'cảm tính' và hy vọng họ thành công, đó là *Thao túng* (Slide 22) sự nghiệp của họ. Em muốn chúng ta *Thuyết phục* họ bằng một lộ trình rõ ràng, vì lợi ích chung (<strong>Win-Win</strong>)."
+                            <br>
+                            "Em xin (<strong>Kêu gọi hành động - Slide 24</strong>) sếp duyệt ngân sách [X] và chỉ định [Y] làm Project Sponsor cho dự án 6 tháng này. Chúng ta sẽ bắt đầu kickoff vào ngày 1 tháng sau. Sếp đồng ý chứ ạ?"
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: BÀI TẬP CỦA BẠN (Action Card) -->
+                <div class="task-card">
+                    <h3 class="card-header">
+                        <i class="fa-solid fa-pencil-alt"></i>
+                        Bài tập của bạn: Viết câu chốt hạ
+                    </h3>
+                    <div class="card-content">
+                        <p>Viết 2 câu: một câu dùng Slide 22 (Đạo đức) và một câu dùng Slide 24 (Cam kết).</p>
+                        <textarea class="w-full h-48 p-4 mt-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-light shadow-sm text-lg" placeholder="Viết câu chốt của bạn ở đây...
+Ví dụ:
+1. (Đạo đức): Chúng ta không thể giao 'công cụ' mà không giao 'kỹ năng', đó là sự thiếu trách nhiệm. Em đề xuất chúng ta làm đúng: Đầu tư 2 ngày để *thuyết phục* HĐPV một cách trọn vẹn... (Slide 22).
+2. (Cam kết): Em xin đề xuất (Slide 24) anh duyệt ngân sách [X] và lịch 2 ngày [Y] cho toàn bộ HĐPV. Em cam kết sau 2 ngày này, tỷ lệ tuyển sai của chúng ta sẽ giảm ít nhất [Z]%. Anh duyệt nhé?"></textarea>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="text-center mt-8 text-gray-800 font-bold text-lg uppercase tracking-wide">
+        Rosie Đào Hạnh Giang CEO Build Talents
+    </footer>
+
+    <script>
+        // Set default active step
+        document.addEventListener('DOMContentLoaded', function() {
+            showStep(1);
+        });
+
+        // Function to switch main steps
+        function showStep(stepNumber) {
+            // Hide all step content
+            document.querySelectorAll('.step-content').forEach(function(content) {
+                if (content) {
+                    content.classList.remove('active');
+                }
+            });
+            // Deactivate all step buttons
+            document.querySelectorAll('.step-button').forEach(function(button) {
+                if (button) {
+                    button.classList.remove('active');
+                }
+            });
+
+            // Show selected step content
+            const stepContent = document.getElementById('step-' + stepNumber);
+            if (stepContent) {
+                stepContent.classList.add('active');
+            } else {
+                console.error('showStep: Could not find step content ID:', 'step-' + stepNumber);
+            }
+
+            // Activate selected step button
+            const stepButton = document.querySelector('.step-button[onclick="showStep(' + stepNumber + ')"]');
+            if (stepButton) {
+                stepButton.classList.add('active');
+            } else {
+                console.error('showStep: Could not find step button for step:', stepNumber);
+            }
+        }
+    </script>
+
+</body>
+</html>
